@@ -1,1 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyDragon</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#f5f3ff;
+background:linear-gradient(135deg,#15132b,#30225c);min-height:100vh}
+main{max-width:900px;margin:auto;padding:24px}
+header,.card{background:#ffffff12;border:1px solid #ffffff25;border-radius:24px;
+padding:22px;margin-bottom:18px;backdrop-filter:blur(14px)}
+h1{margin:0;color:#cbb8ff}.dragon{font-size:100px;text-align:center}
+.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{flex:1;min-width:130px;
+background:#ffffff12;padding:14px;border-radius:16px}
+input,button{border:0;border-radius:12px;padding:13px;font-size:16px}
+input{width:70%;background:#fff;color:#222}button{background:#8c63ff;color:#fff;cursor:pointer}
+li{margin:10px 0;padding:12px;background:#ffffff10;border-radius:12px;list-style:none}
+.done{text-decoration:line-through;opacity:.5}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>🐉 StudyDragon</h1>
+<p>Твой учебный помощник</p>
+</header>
 
+<section class="card">
+<div class="dragon" id="dragon">🥚</div>
+<h2 id="level">Уровень 1 · Яйцо дракона</h2>
+<p>Опыт: <span id="xp">0</span> / 100 XP</p>
+<button onclick="feed()">🍎 Покормить дракона</button>
+</section>
+
+<section class="card">
+<h2>Задания</h2>
+<input id="task" placeholder="Например: сделать практику">
+<button onclick="addTask()">Добавить</button>
+<ul id="tasks"></ul>
+</section>
+
+<section class="card">
+<h2>Быстрый фокус</h2>
+<p id="timer">25:00</p>
+<button onclick="startTimer()">▶ Начать Pomodoro</button>
+</section>
+</main>
+
+<script>
+let xp=Number(localStorage.xp||0), tasks=JSON.parse(localStorage.tasks||"[]"), time=1500;
+const dragon=document.querySelector("#dragon"), level=document.querySelector("#level");
+function update(){
+document.querySelector("#xp").textContent=xp;
+let n=Math.min(100,Math.floor(xp/100)+1);
+let stages=n<6?["🥚","Яйцо дракона"]:n<11?["🐣","Детёныш дракона"]:
+n<21?["🐲","Маленький дракон"]:n<36?["🐉","Взрослый дракон"]:
+["🔥🐉","Легендарный дракон"];
+dragon.textContent=stages[0];level.textContent=`Уровень ${n} · ${stages[1]}`;
+localStorage.xp=xp;render();
+}
+function feed(){xp+=10;update()}
+function addTask(){
+let v=document.querySelector("#task").value.trim();if(!v)return;
+tasks.push({text:v,done:false});document.querySelector("#task").value="";
+save();
+}
+function toggle(i){tasks[i].done=!tasks[i].done;if(tasks[i].done)xp+=20;save();update()}
+function render(){document.querySelector("#tasks").innerHTML=tasks.map((t,i)=>
+`<li class="${t.done?"done":""}" onclick="toggle(${i})">${t.done?"✅":"⬜"} ${t.text}</li>`).join("")}
+function save(){localStorage.tasks=JSON.stringify(tasks);render()}
+function startTimer(){
+let id=setInterval(()=>{time--;let m=Math.floor(time/60),s=String(time%60).padStart(2,"0");
+document.querySelector("#timer").textContent=`${m}:${s}`;
+if(time<=0){clearInterval(id);xp+=50;time=1500;update();alert("Фокус завершён! +50 XP")}
+},1000)}
+update();
+</script>
+</body>
+</html>
