@@ -2,79 +2,87 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>StudyDragon</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:#f5f3ff;
-background:linear-gradient(135deg,#15132b,#30225c);min-height:100vh}
-main{max-width:900px;margin:auto;padding:24px}
-header,.card{background:#ffffff12;border:1px solid #ffffff25;border-radius:24px;
-padding:22px;margin-bottom:18px;backdrop-filter:blur(14px)}
-h1{margin:0;color:#cbb8ff}.dragon{font-size:100px;text-align:center}
-.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{flex:1;min-width:130px;
-background:#ffffff12;padding:14px;border-radius:16px}
-input,button{border:0;border-radius:12px;padding:13px;font-size:16px}
-input{width:70%;background:#fff;color:#222}button{background:#8c63ff;color:#fff;cursor:pointer}
-li{margin:10px 0;padding:12px;background:#ffffff10;border-radius:12px;list-style:none}
-.done{text-decoration:line-through;opacity:.5}
+*{box-sizing:border-box}body{margin:0;background:#111426;color:#eee;font:16px Arial;display:flex}
+aside{width:230px;min-height:100vh;background:#191b35;padding:24px;position:fixed}
+.logo{font-size:24px;font-weight:bold;color:#bba2ff;margin-bottom:35px}
+nav a{display:block;color:#bbb;text-decoration:none;padding:14px 8px;border-radius:12px;margin:6px 0}
+nav a:hover,nav a.active{background:#7050c9;color:white}
+main{margin-left:230px;padding:30px;max-width:1100px;width:100%}
+.card{background:#202342;border:1px solid #ffffff20;border-radius:24px;padding:25px;margin-bottom:20px}
+.hero{background:linear-gradient(120deg,#30245d,#6040a5);display:flex;justify-content:space-between;align-items:center}
+h1{margin-top:0;color:#d5c6ff}.dragon{font-size:130px;text-align:center}
+button{background:#9368ff;color:#fff;border:0;border-radius:12px;padding:13px 18px;font-size:16px;cursor:pointer}
+.progress{height:12px;background:#555;border-radius:10px;overflow:hidden}.bar{height:100%;background:#c59cff;width:0}
+input{padding:13px;border-radius:10px;border:0;width:70%;font-size:16px}
+li{list-style:none;background:#ffffff10;padding:12px;border-radius:10px;margin:8px 0}
+@media(max-width:700px){aside{width:70px;padding:12px}.logo{font-size:0}.logo:first-letter{font-size:28px}nav a{font-size:0}nav a:first-letter{font-size:22px}main{margin-left:70px;padding:14px}.hero{display:block}.dragon{font-size:90px}}
 </style>
 </head>
 <body>
-<main>
-<header>
-<h1>🐉 StudyDragon</h1>
-<p>Твой учебный помощник</p>
-</header>
+<aside>
+<div class="logo">🐉 StudyDragon</div>
+<nav>
+<a class="active" href="#">🏠 Главная</a>
+<a href="#tasks">✅ Задания</a>
+<a href="#schedule">📅 Расписание</a>
+<a href="#grades">📊 Оценки</a>
+<a href="#focus">⏱ Фокус</a>
+</nav>
+</aside>
 
-<section class="card">
+<main>
+<section class="card hero">
+<div><h1>Привет, Максим!</h1><p>Спасаем семестр вместе с драконом.</p>
+<p>Уровень: <b id="level">1</b> · <span id="xp">0</span>/100 XP</p>
+<div class="progress"><div class="bar" id="bar"></div></div></div>
 <div class="dragon" id="dragon">🥚</div>
-<h2 id="level">Уровень 1 · Яйцо дракона</h2>
-<p>Опыт: <span id="xp">0</span> / 100 XP</p>
-<button onclick="feed()">🍎 Покормить дракона</button>
 </section>
 
-<section class="card">
+<section class="card" id="tasks">
 <h2>Задания</h2>
 <input id="task" placeholder="Например: сделать практику">
 <button onclick="addTask()">Добавить</button>
-<ul id="tasks"></ul>
+<ul id="list"></ul>
 </section>
 
-<section class="card">
-<h2>Быстрый фокус</h2>
-<p id="timer">25:00</p>
-<button onclick="startTimer()">▶ Начать Pomodoro</button>
+<section class="card" id="schedule">
+<h2>Сегодня</h2>
+<p>📘 Технология разработки ПО — 09:20</p>
+<p>💻 Проектирование информационных систем — 12:05</p>
+</section>
+
+<section class="card" id="grades">
+<h2>Мой прогресс</h2>
+<p>Выполненные задания дают XP и помогают дракону расти.</p>
+<button onclick="feed()">🍎 Покормить дракона</button>
+</section>
+
+<section class="card" id="focus">
+<h2>Фокус</h2><p id="timer">25:00</p>
+<button onclick="start()">▶ Начать Pomodoro</button>
 </section>
 </main>
 
 <script>
-let xp=Number(localStorage.xp||0), tasks=JSON.parse(localStorage.tasks||"[]"), time=1500;
-const dragon=document.querySelector("#dragon"), level=document.querySelector("#level");
+let xp=+localStorage.xp||0, tasks=JSON.parse(localStorage.tasks||"[]"), seconds=1500;
 function update(){
-document.querySelector("#xp").textContent=xp;
-let n=Math.min(100,Math.floor(xp/100)+1);
-let stages=n<6?["🥚","Яйцо дракона"]:n<11?["🐣","Детёныш дракона"]:
-n<21?["🐲","Маленький дракон"]:n<36?["🐉","Взрослый дракон"]:
-["🔥🐉","Легендарный дракон"];
-dragon.textContent=stages[0];level.textContent=`Уровень ${n} · ${stages[1]}`;
+let level=Math.floor(xp/100)+1;
+document.querySelector("#level").textContent=level;
+document.querySelector("#xp").textContent=xp%100;
+document.querySelector("#bar").style.width=(xp%100)+"%";
+document.querySelector("#dragon").textContent=level<6?"🥚":level<11?"🐣":level<21?"🐲":level<36?"🐉":"🔥🐉";
 localStorage.xp=xp;render();
 }
 function feed(){xp+=10;update()}
-function addTask(){
-let v=document.querySelector("#task").value.trim();if(!v)return;
-tasks.push({text:v,done:false});document.querySelector("#task").value="";
-save();
-}
-function toggle(i){tasks[i].done=!tasks[i].done;if(tasks[i].done)xp+=20;save();update()}
-function render(){document.querySelector("#tasks").innerHTML=tasks.map((t,i)=>
-`<li class="${t.done?"done":""}" onclick="toggle(${i})">${t.done?"✅":"⬜"} ${t.text}</li>`).join("")}
+function addTask(){let x=task.value.trim();if(x){tasks.push(x);task.value="";save()}}
+function done(i){xp+=20;tasks.splice(i,1);save();update()}
+function render(){list.innerHTML=tasks.map((x,i)=>`<li>⬜ ${x} <button onclick="done(${i})">Готово</button></li>`).join("")}
 function save(){localStorage.tasks=JSON.stringify(tasks);render()}
-function startTimer(){
-let id=setInterval(()=>{time--;let m=Math.floor(time/60),s=String(time%60).padStart(2,"0");
-document.querySelector("#timer").textContent=`${m}:${s}`;
-if(time<=0){clearInterval(id);xp+=50;time=1500;update();alert("Фокус завершён! +50 XP")}
-},1000)}
-update();
+function start(){let id=setInterval(()=>{seconds--;let m=Math.floor(seconds/60),s=String(seconds%60).padStart(2,"0");timer.textContent=m+":"+s;if(seconds<=0){clearInterval(id);xp+=50;seconds=1500;update();alert("Фокус завершён! +50 XP")}},1000)}
+update()
 </script>
 </body>
 </html>
